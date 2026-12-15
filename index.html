@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Warhammer 40,000 · Scheda Personaggio 5E</title>
+<link rel="stylesheet" href="sheet.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="skull">☠</span>
+    <div>
+      <div class="brand-title">Warhammer 40,000</div>
+      <div class="brand-sub">Scheda del Personaggio · D&amp;D 5E Homebrew</div>
+    </div>
+  </div>
+  <nav class="tabs" aria-label="Sezioni">
+    <button class="tab active" data-tab="sheet" type="button">Scheda</button>
+    <button class="tab" data-tab="compendium" type="button">Compendio</button>
+    <a class="tab" href="manual.html" target="_blank" rel="noopener">Manuale ↗</a>
+  </nav>
+  <div class="actions">
+    <button class="btn" id="btnExport" type="button" title="Esporta il personaggio come file JSON">Esporta</button>
+    <label class="btn" for="importFile" title="Importa un personaggio da file JSON">Importa<input id="importFile" type="file" accept="application/json" hidden></label>
+    <button class="btn" id="btnPrint" type="button">Stampa</button>
+    <button class="btn danger" id="btnReset" type="button">Nuovo</button>
+  </div>
+</header>
+
+<main>
+  <section id="view-sheet" class="view"></section>
+  <section id="view-compendium" class="view hidden"></section>
+</main>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script src="data.js"></script>
+<script src="sheet.js"></script>
+</body>
+</html>
