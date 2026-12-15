@@ -70,19 +70,16 @@ function mergeKey(r1, c1, r2, c2) {
   return r1 + ',' + c1 + ',' + r2 + ',' + c2;
 }
 
-function sendBatch(spreadsheetId, token, requests) {
-  var url = 'https://sheets.googleapis.com/v4/spreadsheets/' + spreadsheetId + ':batchUpdate';
+function sendBatch(spreadsheetId, requests) {
+  if (typeof Sheets === 'undefined') {
+    throw new Error('Manca il servizio Google Sheets API: in Apps Script, nel pannello Servizi clicca "+" e aggiungi "Google Sheets API", poi riprova.');
+  }
   for (var i = 0; i < requests.length; i += 400) {
     var chunk = requests.slice(i, i + 400);
-    var res = UrlFetchApp.fetch(url, {
-      method: 'post',
-      contentType: 'application/json',
-      headers: { Authorization: 'Bearer ' + token },
-      payload: JSON.stringify({ requests: chunk }),
-      muteHttpExceptions: true
-    });
-    if (res.getResponseCode() !== 200) {
-      throw new Error('Errore Google Sheets API (' + res.getResponseCode() + '): ' + res.getContentText());
+    try {
+      Sheets.Spreadsheets.batchUpdate({ requests: chunk }, spreadsheetId);
+    } catch (err) {
+      throw new Error('Errore Google Sheets API: ' + err.message);
     }
   }
 }
@@ -130,7 +127,6 @@ function SistemaSchedeInfo() {
   }
   var FIELDS = 'userEnteredFormat(backgroundColor,textFormat,horizontalAlignment,verticalAlignment,wrapStrategy,borders)';
 
-  var token = ScriptApp.getOAuthToken();
   var names = Object.keys(CONFIG);
 
   for (var s = 0; s < names.length; s++) {
@@ -308,7 +304,7 @@ function SistemaSchedeInfo() {
       });
     }
 
-    sendBatch(ss.getId(), token, reqs);
+    sendBatch(ss.getId(), reqs);
   }
   ss.toast('Schede Info aggiornate.');
 }
