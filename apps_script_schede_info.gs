@@ -100,7 +100,7 @@ function SistemaSchedeInfo() {
 
   // Unioni del banner nel template (righe 1-4)
   var bannerMerges = [];
-  var tm = tpl.getMergedRanges();
+  var tm = tpl.getRange(1, 1, 4, BANNER_COLS).getMergedRanges();
   for (var k = 0; k < tm.length; k++) {
     var mr = tm[k];
     if (mr.getLastRow() <= 4 && mr.getLastColumn() <= BANNER_COLS) {
@@ -145,13 +145,11 @@ function SistemaSchedeInfo() {
     }
 
     // Rompe le unioni esistenti nel banner per poter copiare senza errori
-    var old = sh.getMergedRanges();
-    for (var o = 0; o < old.length; o++) {
-      if (old[o].getRow() <= 4) old[o].breakApart();
-    }
+    var old = sh.getRange(1, 1, 4, BANNER_COLS).getMergedRanges();
+    for (var o = 0; o < old.length; o++) old[o].breakApart();
     // Unioni ancora presenti (righe 5+)
     var existingKeys = {};
-    var still = sh.getMergedRanges();
+    var still = sh.getRange(5, 1, Math.max(1, sh.getMaxRows() - 4), LAST_COL).getMergedRanges();
     for (var e = 0; e < still.length; e++) {
       var er = still[e];
       existingKeys[mergeKey(er.getRow(), er.getColumn(), er.getLastRow(), er.getLastColumn())] = true;
@@ -163,9 +161,13 @@ function SistemaSchedeInfo() {
     sh.getRange('B1').clearContent(); // cella residua del template
     sh.getRange('Q2').setValue(TITLES[name]);
 
-    // Proprietà scheda
-    sh.setFrozenRows(6);
-    try { sh.setHiddenGridlines(true); } catch (err) {}
+    // Proprietà scheda (righe bloccate + griglia nascosta) via API
+    var extraReqs = [{
+      updateSheetProperties: {
+        properties: { sheetId: sid, gridProperties: { frozenRowCount: 6, hideGridlines: true } },
+        fields: 'gridProperties.frozenRowCount,gridProperties.hideGridlines'
+      }
+    }];
 
     // Formattazione condizionale: righe dispari grigie, solo dentro i blocchi
     var cfRanges = [];
@@ -180,7 +182,7 @@ function SistemaSchedeInfo() {
     sh.setConditionalFormatRules([rule]);
 
     // --- Richieste batch ---
-    var reqs = [];
+    var reqs = extraReqs;
 
     // Unioni volute
     var desired = {};
