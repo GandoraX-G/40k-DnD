@@ -125,7 +125,6 @@ function SistemaSchedeInfo() {
       for (var r2 = 7; r2 <= cfg.last; r2++) {
         var bg = (r2 % 2 === 1) ? '#f3f3f3' : '#ffffff';
         var dr = sh.getRange(r2, c1, 1, c2b - c1 + 1);
-        if (c2b > c1) dr.offset(0, 1, 1, c2b - c1).clearContent();
         dr.merge();
         dr.setBackground(bg).setFontFamily('Trebuchet MS').setFontSize(8)
           .setFontWeight('normal').setFontColor('#000000')
